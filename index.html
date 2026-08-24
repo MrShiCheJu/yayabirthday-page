@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>朱倩雅 · 生日快乐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  min-height:100vh;
+  overflow:hidden;
+  background:
+    linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.35)),
+    url('https://sanrio.com.cn/images/family/1/kv4.jpg') center center / cover no-repeat;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+}
+.note{
+  position:absolute;
+  padding:14px 18px;
+  border-radius:14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+  max-width:42vw;
+  font-size:14px;
+  line-height:1.6;
+  color:#1a1a1a;
+  opacity:0;
+  transform:scale(0.4);
+  transition:all 0.8s cubic-bezier(0.22,1,0.36,1);
+  z-index:1;
+}
+.note.show{opacity:1;transform:scale(1);}
+.note.gather{
+  transition:all 1.2s cubic-bezier(0.22,1,0.36,1);
+  z-index:10;
+}
+.note.final{
+  left:50%!important;
+  top:50%!important;
+  transform:translate(-50%,-50%) scale(1.15)!important;
+  max-width:82vw;
+  font-size:17px;
+  padding:22px 26px;
+}
+/*50个优点弹窗样式*/
+.advantage-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+  z-index:999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.advantage-box{
+  background:#fffef8;
+  border-radius:16px;
+  max-width:90vw;
+  max-height:85vh;
+  overflow-y:auto;
+  padding:20px;
+  font-size:14px;
+  line-height:1.75;
+  color:#222;
+}
+.advantage-box h3{
+  text-align:center;
+  margin-bottom:12px;
+  color:#d8608c;
+}
+.close-btn{
+  width:100%;
+  margin-top:14px;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:#ffb6c1;
+  color:#fff;
+  font-size:15px;
+}
+.tip-text{
+  text-align:center;
+  color:#995577;
+  margin:8px 0 16px;
+  font-size:13px;
+}
+.item-line{
+  opacity:0;
+  transform:translateY(12px);
+  transition:all 0.4s ease;
+}
+.item-line.show{
+  opacity:1;
+  transform:translateY(0);
+}
+.final-summary{
+  opacity:0;
+  transform:translateY(12px);
+  transition:all 0.4s ease;
+  margin-top:18px;
+  text-align:center;
+  font-weight:bold;
+  color:#c84e78;
+  font-size:15px;
+}
+.final-summary.show{
+  opacity:1;
+  transform:translateY(0);
+}
+</style>
+</head>
+<body>
+<script>
+// 共100条古风生日便签，混合朱倩雅 / 小雅 / 吗喽
+const texts = [
+"祝朱倩雅生辰吉乐，岁岁皆顺遂✨",
+"愿小雅岁岁无忧，年年胜意🎂",
+"祝吗喽生辰喜乐，长安常安",
+"朱倩雅：愿岁并谢，与长友兮",
+"小雅，且喜且乐，且以永日",
+"祝朱倩雅春祺夏安，秋绥冬禧",
+"愿吗喽烟火向星辰，所愿皆成真",
+"朱倩雅，生辰吉庆，福履绵绵",
+"小雅，岁岁常欢愉，年年皆胜意",
+"祝朱倩雅平安喜乐，万事皆可期",
+"愿吗喽流年无恙，光阴留香",
+"朱倩雅：顺颂时祺，喜乐安康",
+"小雅，岁岁无虞，长乐未央",
+"祝朱倩雅良辰吉日，岁岁安澜",
+"愿吗喽朝朝暮暮，皆得所愿",
+"朱倩雅，风禾尽起，万事向荣",
+"小雅，生辰遇喜，福运常临",
+"祝朱倩雅四时康健，百福具臻",
+"愿吗喽吉光入怀，岁岁欢颜",
+"朱倩雅：岁岁常相见，年年皆欢宴",
+"小雅，山河辽阔，喜乐常伴",
+"祝朱倩雅岁岁宁和，所行皆坦途",
+"愿吗喽嘉时胜景，尽入流年",
+"朱倩雅，生辰有喜，福泽绵长",
+"小雅，眼底星光，岁岁明朗",
+"祝朱倩雅吉庆相伴，岁岁长安",
+"愿吗喽岁岁欢愉，万事胜意",
+"朱倩雅，得偿所愿，平安顺遂",
+"小雅，流年有风，岁岁无忧",
+"祝朱倩雅良辰安岁，喜乐无边",
+"愿吗喽所遇皆温柔，所行皆坦途",
+"朱倩雅：春生夏长，岁岁安康",
+"小雅，生辰喜乐，福运绵长",
+"祝朱倩雅岁岁朝朝，喜乐如常",
+"愿吗喽岁岁无忧，诸事圆满",
+"朱倩雅，时和岁好，喜乐恒存",
+"小雅，朝欢暮乐，岁岁无忧",
+"祝朱倩雅嘉年永伴，福乐相随",
+"愿吗喽岁岁安澜，万事可期",
+"朱倩雅，生辰如意，岁岁欢畅",
+"祝朱倩雅福启新岁，百事从欢",
+"小雅，吉岁相逢，喜乐无穷",
+"祝吗喽清欢相伴，岁岁无忧",
+"朱倩雅，愿君此岁，步步生花",
+"小雅，岁岁韶光，皆得安然",
+"祝朱倩雅嘉辰纳福，喜乐无忧",
+"愿吗喽浮生安渡，岁岁清宁",
+"朱倩雅，星垂平野，岁岁欢宁",
+"小雅，新岁徐徐，万事亨通",
+"祝朱倩雅福泽相伴，岁岁无忧",
+"愿吗喽风月皆安，岁岁如愿",
+"朱倩雅：韶华常在，岁岁从容",
+"小雅，生辰纳吉，福运盈门",
+"祝朱倩雅四时清和，岁岁安然",
+"愿吗喽人间朝暮，岁岁欢愉",
+"朱倩雅，岁华新至，喜乐无忧",
+"小雅，风遇山止，岁岁无忧",
+"祝朱倩雅吉时生辰，福乐绵绵",
+"愿吗喽岁岁清欢，万事无忧",
+"朱倩雅，安之若素，岁岁长安",
+"小雅，岁岁流光，喜乐相伴",
+"祝朱倩雅新岁景明，万事胜意",
+"愿吗喽山河共贺，生辰安康",
+"朱倩雅，嘉年顺遂，岁岁无忧",
+"小雅，朝暮安然，岁岁欢愉",
+"祝朱倩雅岁岁清宁，福运常伴",
+"愿吗喽韶华不负，岁岁可期",
+"朱倩雅，良辰寄愿，岁岁安康",
+"小雅，岁岁春风，喜乐常临",
+"祝朱倩雅岁岁逍遥，万事称心",
+"愿吗喽流年安适，岁岁欢颜",
+"朱倩雅，生辰喜乐，福运昭昭",
+"小雅，人间风月，岁岁皆安",
+"祝朱倩雅岁序更新，喜乐长存",
+"愿吗喽心之所向，岁岁皆达",
+"朱倩雅，静守流年，岁岁安然",
+"小雅，嘉辰喜乐，岁岁无忧",
+"祝朱倩雅岁岁欢娱，百喜临门",
+"愿吗喽四时无恙，岁岁安康",
+"朱倩雅，云程发轫，岁岁向荣",
+"小雅，岁岁良辰，皆有清欢",
+"祝朱倩雅生辰有梦，岁岁可期",
+"愿吗喽世事温柔，岁岁无忧",
+"朱倩雅，福满朝夕，岁岁长安",
+"小雅，韶光流转，喜乐如常",
+"祝朱倩雅岁岁悠然，诸事顺遂",
+"愿吗喽岁岁逢喜，万事亨通",
+"朱倩雅，人间清宴，岁岁欢愉",
+"小雅，岁岁安和，福乐绵长",
+"祝朱倩雅流年似锦，岁岁无忧",
+"愿吗喽吉岁安然，所愿皆偿",
+"朱倩雅，生辰嘉会，岁岁清宁",
+"小雅，风禾向暖，岁岁安康",
+"祝朱倩雅岁岁欢愉，福运常临",
+"愿吗喽朝有清欢，暮有安闲",
+"朱倩雅，新岁昭昭，万事无忧",
+"小雅，岁岁风华，喜乐安然",
+"祝朱倩雅岁岁无扰，喜乐常存",
+"愿吗喽山海皆贺，岁岁长安",
+"朱倩雅，嘉时如愿，岁岁皆欢"
+];
+// 便签背景色
+const colors = [
+"#fff7ad","#ffd6e8","#cff1ff","#dcfce7","#ffe8cc","#e9d5ff","#fecdd3","#bfdbfe"
+];
+const body = document.body;
+const notes = [];
+const totalNotes = texts.length;
+
+// 创建所有便签
+for(let i=0;i<totalNotes;i++){
+  const el = document.createElement("div");
+  el.className = "note";
+  el.innerText = texts[i];
+  el.style.background = colors[i%colors.length];
+  // 随机屏幕位置
+  const x = Math.random()*(window.innerWidth-160);
+  const y = Math.random()*(window.innerHeight-140);
+  el.style.left = x+"px";
+  el.style.top = y+"px";
+  body.appendChild(el);
+  notes.push({el,x,y});
+}
+
+// 阶段1：逐个渐入铺满屏幕
+async function phaseSpread(){
+  for(let i=0;i<notes.length;i++){
+    notes[i].el.classList.add("show");
+    await sleep(80);
+  }
+}
+
+// 阶段2：全部标记gather，准备向中心收敛
+async function phaseGather(){
+  await sleep(2600);
+  notes.forEach(n=>n.el.classList.add("gather"));
+  await sleep(300);
+  // 除第0条作为最终便签，其余淡出
+  for(let i=1;i<notes.length;i++){
+    notes[i].el.style.opacity="0";
+    notes[i].el.style.transform="scale(0.2)";
+  }
+  await sleep(1200);
+  notes[0].el.classList.add("final");
+  // 动画全部结束后，自动弹出弹窗
+  await sleep(1000);
+  openModal();
+}
+
+function sleep(ms){
+  return new Promise(r=>setTimeout(r,ms));
+}
+
+(async function run(){
+  await phaseSpread();
+  await phaseGather();
+})();
+
+// 手机窗口变化重绘
+window.addEventListener("resize",()=>location.reload());
+</script>
+
+<!-- 致挚友的50个心动优点 弹窗组件 -->
+<div class="advantage-modal" id="modal">
+  <div class="advantage-box" id="boxWrap">
+    <h3>致挚友的50个心动优点</h3>
+    <div class="tip-text">吗喽点一点</div>
+    <div id="listContainer"></div>
+    <div class="final-summary" id="summaryLine">小雅（吗喽），谢谢有你，生日快乐！</div>
+    <button class="close-btn" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+<script>
+const modalDom = document.getElementById("modal");
+const listContainer = document.getElementById("listContainer");
+const summaryLine = document.getElementById("summaryLine");
+
+// 全部优点条目
+const advantageList = [
+  "【对我而言】1. 彼此由陌生到互相熟知，非常感谢你允许我走近你，交到独一无二的挚友。",
+  "【对我而言】2. 会思考我的一切想法。",
+  "【对我而言】3. 无偿帮我追ta，就算没成功。",
+  "【对我而言】4. 会给我写”长篇大论“，来安慰我或指导我。",
+  "【对我而言】5. 我曾无理地与你绝交多次，可你都不会怪罪我。",
+  "【对我而言】6. 尽管我的脾气不好，还会包容我（不包容也得包容^\_^）",
+  "【对我而言】7. 会给我拍照片（以后还要和我分享很多很多）",
+  "【对我而言】8. 了解我，理解我，接纳我",
+  "【对我而言】9. 不用刻意维护这段关系，在友谊中可以做自己",
+  "【对我而言】10. 都说我幼稚，但你告诉我很好",
+  "【对我而言】11. 你说你无论怎样都很信任我",
+  "【对我而言】12. 我上头时你打电话把我拉了回来",
+  "【对我而言】13. 我分手后你打电话把我拉了回来",
+  "【对我而言】14. 我可以经常和你犯贱开心",
+  "【对我而言】15. 彼此喜欢的有些不同 但都能欣赏得来",
+  "【对我而言】16. 在我心中有无可替代的地位，你对我来说很重要，是很特别的存在",
+  "【对我而言】17. 对我很真诚，没有半点虚情假意",
+  "【对我而言】18. 有时候会一起陪我打游戏，我喜欢这样",
+  "【对我而言】19. 能接住我的话，不会让冷场",
+  "【对我而言】20. 一受委屈会来找我，很可爱，你问过我会不会觉得你负能量，impossible",
+  "【从你自身出发】1. 可以坚守自己本心 知道自己想要什么想做",
+  "【从你自身出发】2. 有原则有底线",
+  "【从你自身出发】3. 不小气也不算大方",
+  "【从你自身出发】4. 三观正",
+  "【从你自身出发】5. 经得起开玩笑",
+  "【从你自身出发】6. 会彼此分享日常",
+  "【从你自身出发】7. 某些方面算温柔，有爱心",
+  "【从你自身出发】8. 用心待我，不斤斤计较",
+  "【从你自身出发】9. 拍照技术还是蛮不错的，比我好",
+  "【从你自身出发】10. 愿意尝试，勇于尝试",
+  "【从你自身出发】11. 不轻浮，办不到的不会随意下承诺",
+  "【从你自身出发】12. 不知道你有没有发现自己已经开始慢慢独立，慢慢学会独当一面，虽然有时候小哭包",
+  "【从你自身出发】13. 值得信赖，有的事情可能会做的不完美但是已经开始慢慢成长了",
+  "【从你自身出发】14. 会思考，不人云亦云",
+  "【从你自身出发】15. 还是挺愿意包容他人的",
+  "【从你自身出发】16. 脾气特别好，很少见真正生气的时候，可能是没对我发过脾气（优点+1）",
+  "【从你自身出发】17. 感情很细腻",
+  "【从你自身出发】18. 不盲目跟风没有被网络热梗毒害",
+  "【从你自身出发】19. 感性理性各一半 不死板也不会优柔寡断（还是感性多一点）",
+  "【从你自身出发】20. 你永远独一无二",
+  "【优点也是缺点】1. 看起来很精致（但感觉有点笨笨的怎么回事）",
+  "【优点也是缺点】2. 多金，我向你讨要奶茶你会请（有时候我就想逗逗你，你不能一直请我喝）",
+  "【优点也是缺点】3. 和我分享小秘密，足够信任我（但这样不好，对任何人都要有戒心，我很担心你一碰到“值得”的人就付出一切）",
+  "【优点也是缺点】4. 在乎别人对你的看法，不能够做到莫向外求（但其实你真的很好，别人不喜欢你那是他们的问题，不要怀疑你自己）",
+  "【优点也是缺点】5. 带病学习，“身残”志坚（但过度消耗身体会让在乎你的人担心）",
+  "【优点也是缺点】6. 不开心藏在心里（是个很坚强的人，但过度不好）",
+  "【优点也是缺点】7. 很善良的一个小女孩（但也要有锋芒）",
+  "【优点也是缺点】8. 敏感（既是好事，注意到世界的美好，也是坏事）",
+  "【优点也是缺点】9. 虽然会有容貌焦虑但是我感觉这是完全多余的（但没咱姐好看）",
+  "【优点也是缺点】10. 不会骂我（就算让你生气了也不会，这会让我觉得咱俩陌生）"
+];
+
+let currentIndex = 0;
+// 预先创建全部dom，初始隐藏
+advantageList.forEach(text=>{
+  const p = document.createElement("p");
+  p.className = "item-line";
+  p.innerText = text;
+  listContainer.appendChild(p);
+})
+
+// 点击弹窗盒子，显示下一条
+document.getElementById("boxWrap").addEventListener("click",()=>{
+  const allItems = listContainer.querySelectorAll(".item-line");
+  if(currentIndex < allItems.length){
+    allItems[currentIndex].classList.add("show");
+    currentIndex++;
+    // 全部50条展示完之后，显示结束语
+    if(currentIndex === allItems.length){
+      summaryLine.classList.add("show");
+    }
+    // 自动滚动到底部
+    listContainer.scrollTop = listContainer.scrollHeight;
+  }
+})
+
+function openModal(){
+  modalDom.style.display="flex";
+  // 重置状态
+  currentIndex = 0;
+  listContainer.querySelectorAll(".item-line").forEach(el=>el.classList.remove("show"));
+  summaryLine.classList.remove("show");
+  listContainer.scrollTop = 0;
+}
+function closeModal(){
+  modalDom.style.display="none";
+}
+//点击遮罩关闭弹窗
+modalDom.addEventListener("click",function(e){
+  if(e.target === modalDom) closeModal();
+})
+</script>
+</body>
+</html>
